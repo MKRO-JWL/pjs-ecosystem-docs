@@ -201,6 +201,7 @@ flowchart TB
         ops["ops · /health /status /metrics + admin panel"]
         core["core (shared base)"]
         inbox["inbox (handlers)"]
+        costing["costing (cost sheets, admin only)"]
     end
 
     worker["worker (Celery)"]
@@ -217,6 +218,8 @@ flowchart TB
     inventory --> catalog
     b2b --> catalog
     inbox --> inventory
+    shop --> costing
+    catalog --> costing
 
     web --> pg
     web --> redis
@@ -237,7 +240,7 @@ flowchart TB
     classDef nInfra fill:#d5e8d4,stroke:#82b366,color:#12351a;
     classDef nApp fill:#e1d5e7,stroke:#9673a6,color:#2d1b3a;
     class pub,adm nInfra;
-    class shop,inventory,b2b,catalog,invoicing,ops,core,inbox nApp;
+    class shop,inventory,b2b,catalog,invoicing,ops,core,inbox,costing nApp;
     class worker,cron nInfra;
     class pg,redis nStore;
     class PayPal,Lexoffice,Vatsense,MBOX,R2 nExt;
@@ -267,6 +270,7 @@ Consolidating the former services into one deployable was the point of the migra
 | `shop` | Storefront API, cart, orders, PayPal checkout, accounts | PJsShop `back-web` | `/api/…` (public storefront) |
 | `inbox` | Mail ingress: IMAP poll, sender-rule routing, handlers | MailBot | none (producer; admin-managed) |
 | `b2b` | Business-only storefront (gated on verified business accounts) | — (new) | `/api/b2b/…` |
+| `costing` | Dated cost sheets (3PL fees, DHL postage per country, payment fees) and the one calculator for order earnings and article prices, which the catalogue import writes unless a price was set by hand; a leaf the shop and catalogue feed with plain values | — (new) | none (admin only) |
 | `ops` | Liveness/status, `/metrics`, maintenance-door control panel | InfrastructureStack `is-web` | `/health/`, `/status/`, `/metrics`, admin panel |
 | `config` | Django project package (settings, urls, wsgi/asgi, celery) | — | — |
 
