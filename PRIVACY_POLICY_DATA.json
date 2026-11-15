@@ -26,6 +26,10 @@
         },
         {
           "kind": "days",
+          "days": 62
+        },
+        {
+          "kind": "days",
           "days": 90
         },
         {
