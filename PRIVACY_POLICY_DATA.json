@@ -275,6 +275,255 @@
       ]
     }
   ],
+  "data_by_basis": [
+    {
+      "categories": [
+        "technical"
+      ],
+      "basis": "contract",
+      "retention": {
+        "kind": "days",
+        "days": 1
+      }
+    },
+    {
+      "categories": [
+        "behaviour"
+      ],
+      "basis": "contract",
+      "retention": {
+        "kind": "days",
+        "days": 90
+      }
+    },
+    {
+      "categories": [
+        "address",
+        "contact",
+        "financial",
+        "identity",
+        "order"
+      ],
+      "basis": "contract",
+      "retention": {
+        "kind": "days",
+        "days": 180,
+        "condition": "never_billed"
+      }
+    },
+    {
+      "categories": [
+        "communication",
+        "contact"
+      ],
+      "basis": "contract",
+      "retention": {
+        "kind": "days",
+        "days": 365
+      }
+    },
+    {
+      "categories": [
+        "behaviour",
+        "communication",
+        "contact",
+        "order"
+      ],
+      "basis": "contract",
+      "retention": {
+        "kind": "tied_to",
+        "parent_category": true
+      }
+    },
+    {
+      "categories": [
+        "account",
+        "address",
+        "behaviour",
+        "business_contact",
+        "contact",
+        "identity"
+      ],
+      "basis": "contract",
+      "retention": {
+        "kind": "account_lifetime"
+      }
+    },
+    {
+      "categories": [
+        "account"
+      ],
+      "basis": "legal_obligation",
+      "retention": {
+        "kind": "days",
+        "days": 62
+      }
+    },
+    {
+      "categories": [
+        "address",
+        "identity",
+        "order"
+      ],
+      "basis": "legal_obligation",
+      "retention": {
+        "kind": "days",
+        "days": 90
+      }
+    },
+    {
+      "categories": [
+        "order"
+      ],
+      "basis": "legal_obligation",
+      "retention": {
+        "kind": "tied_to",
+        "parent_category": true
+      }
+    },
+    {
+      "categories": [
+        "business_contact"
+      ],
+      "basis": "legal_obligation",
+      "retention": {
+        "kind": "while_needed"
+      }
+    },
+    {
+      "categories": [
+        "account",
+        "contact"
+      ],
+      "basis": "legal_obligation",
+      "retention": {
+        "kind": "claims_period",
+        "years": 3,
+        "cite": "§§ 195, 199 Abs. 1 BGB"
+      }
+    },
+    {
+      "categories": [
+        "communication",
+        "contact"
+      ],
+      "basis": "legal_obligation",
+      "retention": {
+        "kind": "statutory",
+        "years": 6,
+        "cite": "§ 147 Abs. 1 Nr. 2 und 5, Abs. 3 AO"
+      }
+    },
+    {
+      "categories": [
+        "contact",
+        "identity",
+        "order"
+      ],
+      "basis": "legal_obligation",
+      "retention": {
+        "kind": "statutory",
+        "years": 6,
+        "cite": "§ 147 Abs. 1 Nr. 2, Abs. 3 AO"
+      }
+    },
+    {
+      "categories": [
+        "address",
+        "contact",
+        "financial",
+        "identity",
+        "order"
+      ],
+      "basis": "legal_obligation",
+      "retention": {
+        "kind": "statutory",
+        "years": 6,
+        "cite": "§ 147 Abs. 1 Nr. 5, Abs. 3 AO"
+      }
+    },
+    {
+      "categories": [
+        "financial",
+        "identity",
+        "order"
+      ],
+      "basis": "legal_obligation",
+      "retention": {
+        "kind": "statutory",
+        "years": 8,
+        "cite": "§ 147 Abs. 1 Nr. 4, Abs. 3 AO"
+      }
+    },
+    {
+      "categories": [
+        "business_contact"
+      ],
+      "basis": "legal_obligation",
+      "retention": {
+        "kind": "statutory",
+        "years": 8,
+        "cite": "§ 14b Abs. 1 UStG, § 147 Abs. 1 Nr. 4 AO"
+      }
+    },
+    {
+      "categories": [
+        "account",
+        "technical"
+      ],
+      "basis": "legitimate_interest",
+      "retention": {
+        "kind": "days",
+        "days": 90
+      }
+    },
+    {
+      "categories": [
+        "technical"
+      ],
+      "basis": "legitimate_interest",
+      "retention": {
+        "kind": "days",
+        "days": 180
+      }
+    },
+    {
+      "categories": [
+        "account",
+        "communication",
+        "contact",
+        "identity"
+      ],
+      "basis": "legitimate_interest",
+      "retention": {
+        "kind": "days",
+        "days": 365
+      }
+    },
+    {
+      "categories": [
+        "communication",
+        "contact",
+        "technical"
+      ],
+      "basis": "legitimate_interest",
+      "retention": {
+        "kind": "tied_to",
+        "parent_category": true
+      }
+    },
+    {
+      "categories": [
+        "business_contact",
+        "communication",
+        "contact"
+      ],
+      "basis": "legitimate_interest",
+      "retention": {
+        "kind": "while_needed"
+      }
+    }
+  ],
   "recipients": [
     {
       "key": "cloudflare-edge",
@@ -288,6 +537,36 @@
     },
     {
       "key": "cloudflare-r2-backups",
+      "categories": [
+        "account",
+        "address",
+        "behaviour",
+        "business_contact",
+        "communication",
+        "contact",
+        "financial",
+        "identity",
+        "order",
+        "technical"
+      ],
+      "basis": [
+        "legitimate_interest"
+      ],
+      "location": "EU"
+    },
+    {
+      "key": "dhl",
+      "categories": [
+        "address",
+        "identity"
+      ],
+      "basis": [
+        "contract"
+      ],
+      "location": ""
+    },
+    {
+      "key": "hetzner",
       "categories": [
         "account",
         "address",
@@ -353,5 +632,11 @@
   "consent_purposes": [
     "newsletter"
   ],
-  "automated_decision_making": false
+  "automated_decision_making": false,
+  "statements": {
+    "unassessed_orders": {
+      "de": "Was wir nur an einer E-Mail-Adresse erkennen können — eine Bestellung, die Sie ohne Anmeldung aufgegeben und nie mit diesem Konto verknüpft haben —, ist von dieser Antwort nicht erfasst: Eine Adresse allein ist kein Nachweis, dass sie Ihnen gehört. Schreiben Sie uns von dieser Adresse aus, dann kümmern wir uns gesondert darum.",
+      "en": "Anything of yours that we can identify only by an email address — an order you placed without signing in and never linked to this account — is not covered by this answer: an address on its own is not proof that it is yours. Write to us from that address and we will deal with it separately."
+    }
+  }
 }
