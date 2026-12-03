@@ -6,276 +6,30 @@
     "email": "support@pjscollectables.com",
     "phone": "+49 1577 0271606"
   },
-  "data": [
-    {
-      "category": "account",
-      "bases": [
-        "contract",
-        "legal_obligation",
-        "legitimate_interest"
-      ],
-      "retention": [
-        {
-          "kind": "claims_period",
-          "years": 3,
-          "cite": "§§ 195, 199 Abs. 1 BGB"
-        },
-        {
-          "kind": "days",
-          "days": 365
-        },
-        {
-          "kind": "days",
-          "days": 62
-        },
-        {
-          "kind": "days",
-          "days": 90
-        },
-        {
-          "kind": "account_lifetime"
-        }
-      ]
-    },
-    {
-      "category": "address",
-      "bases": [
-        "contract",
-        "legal_obligation"
-      ],
-      "retention": [
-        {
-          "kind": "statutory",
-          "years": 6,
-          "cite": "§ 147 Abs. 1 Nr. 5, Abs. 3 AO"
-        },
-        {
-          "kind": "days",
-          "days": 90
-        },
-        {
-          "kind": "account_lifetime"
-        }
-      ]
-    },
-    {
-      "category": "behaviour",
-      "bases": [
-        "contract"
-      ],
-      "retention": [
-        {
-          "kind": "days",
-          "days": 90
-        },
-        {
-          "kind": "account_lifetime"
-        },
-        {
-          "kind": "tied_to",
-          "parent_category": true
-        }
-      ]
-    },
-    {
-      "category": "business_contact",
-      "bases": [
-        "contract",
-        "legal_obligation",
-        "legitimate_interest"
-      ],
-      "retention": [
-        {
-          "kind": "statutory",
-          "years": 8,
-          "cite": "§ 14b Abs. 1 UStG, § 147 Abs. 1 Nr. 4 AO"
-        },
-        {
-          "kind": "account_lifetime"
-        },
-        {
-          "kind": "while_needed"
-        }
-      ]
-    },
-    {
-      "category": "communication",
-      "bases": [
-        "contract",
-        "legal_obligation",
-        "legitimate_interest"
-      ],
-      "retention": [
-        {
-          "kind": "statutory",
-          "years": 6,
-          "cite": "§ 147 Abs. 1 Nr. 2 und 5, Abs. 3 AO"
-        },
-        {
-          "kind": "days",
-          "days": 365
-        },
-        {
-          "kind": "tied_to",
-          "parent_category": true
-        }
-      ]
-    },
-    {
-      "category": "contact",
-      "bases": [
-        "contract",
-        "legal_obligation",
-        "legitimate_interest"
-      ],
-      "retention": [
-        {
-          "kind": "statutory",
-          "years": 6,
-          "cite": "§ 147 Abs. 1 Nr. 2 und 5, Abs. 3 AO"
-        },
-        {
-          "kind": "statutory",
-          "years": 6,
-          "cite": "§ 147 Abs. 1 Nr. 2, Abs. 3 AO"
-        },
-        {
-          "kind": "statutory",
-          "years": 6,
-          "cite": "§ 147 Abs. 1 Nr. 5, Abs. 3 AO"
-        },
-        {
-          "kind": "claims_period",
-          "years": 3,
-          "cite": "§§ 195, 199 Abs. 1 BGB"
-        },
-        {
-          "kind": "days",
-          "days": 365
-        },
-        {
-          "kind": "account_lifetime"
-        },
-        {
-          "kind": "tied_to",
-          "parent_category": true
-        }
-      ]
-    },
-    {
-      "category": "financial",
-      "bases": [
-        "contract",
-        "legal_obligation"
-      ],
-      "retention": [
-        {
-          "kind": "statutory",
-          "years": 8,
-          "cite": "§ 147 Abs. 1 Nr. 4, Abs. 3 AO"
-        },
-        {
-          "kind": "statutory",
-          "years": 6,
-          "cite": "§ 147 Abs. 1 Nr. 5, Abs. 3 AO"
-        }
-      ]
-    },
-    {
-      "category": "identity",
-      "bases": [
-        "contract",
-        "legal_obligation",
-        "legitimate_interest"
-      ],
-      "retention": [
-        {
-          "kind": "statutory",
-          "years": 6,
-          "cite": "§ 147 Abs. 1 Nr. 2, Abs. 3 AO"
-        },
-        {
-          "kind": "statutory",
-          "years": 8,
-          "cite": "§ 147 Abs. 1 Nr. 4, Abs. 3 AO"
-        },
-        {
-          "kind": "statutory",
-          "years": 6,
-          "cite": "§ 147 Abs. 1 Nr. 5, Abs. 3 AO"
-        },
-        {
-          "kind": "days",
-          "days": 365
-        },
-        {
-          "kind": "days",
-          "days": 90
-        },
-        {
-          "kind": "account_lifetime"
-        }
-      ]
-    },
-    {
-      "category": "order",
-      "bases": [
-        "contract",
-        "legal_obligation"
-      ],
-      "retention": [
-        {
-          "kind": "statutory",
-          "years": 6,
-          "cite": "§ 147 Abs. 1 Nr. 2, Abs. 3 AO"
-        },
-        {
-          "kind": "statutory",
-          "years": 8,
-          "cite": "§ 147 Abs. 1 Nr. 4, Abs. 3 AO"
-        },
-        {
-          "kind": "statutory",
-          "years": 6,
-          "cite": "§ 147 Abs. 1 Nr. 5, Abs. 3 AO"
-        },
-        {
-          "kind": "days",
-          "days": 90
-        },
-        {
-          "kind": "tied_to",
-          "parent_category": true
-        }
-      ]
-    },
-    {
-      "category": "technical",
-      "bases": [
-        "contract",
-        "legitimate_interest"
-      ],
-      "retention": [
-        {
-          "kind": "days",
-          "days": 1
-        },
-        {
-          "kind": "days",
-          "days": 180
-        },
-        {
-          "kind": "days",
-          "days": 90
-        },
-        {
-          "kind": "tied_to",
-          "parent_category": true
-        }
-      ]
-    }
-  ],
   "data_by_basis": [
+    {
+      "categories": [
+        "account",
+        "behaviour",
+        "contact"
+      ],
+      "basis": "consent",
+      "retention": {
+        "kind": "account_lifetime"
+      }
+    },
+    {
+      "categories": [
+        "address",
+        "behaviour",
+        "contact",
+        "identity"
+      ],
+      "basis": "consent",
+      "retention": {
+        "kind": "while_needed"
+      }
+    },
     {
       "categories": [
         "technical"
@@ -284,6 +38,19 @@
       "retention": {
         "kind": "days",
         "days": 1
+      }
+    },
+    {
+      "categories": [
+        "address",
+        "behaviour",
+        "contact",
+        "identity"
+      ],
+      "basis": "contract",
+      "retention": {
+        "kind": "days",
+        "days": 30
       }
     },
     {
@@ -444,6 +211,7 @@
     },
     {
       "categories": [
+        "business_contact",
         "financial",
         "identity",
         "order"
@@ -566,6 +334,17 @@
       "location": ""
     },
     {
+      "key": "dpd",
+      "categories": [
+        "address",
+        "identity"
+      ],
+      "basis": [
+        "contract"
+      ],
+      "location": ""
+    },
+    {
       "key": "hetzner",
       "categories": [
         "account",
@@ -624,13 +403,25 @@
         "contract"
       ],
       "location": ""
+    },
+    {
+      "key": "vies",
+      "categories": [
+        "business_contact"
+      ],
+      "basis": [
+        "legal_obligation"
+      ],
+      "location": ""
     }
   ],
   "disclosure_gaps": [
     "third_country_locations"
   ],
   "consent_purposes": [
-    "newsletter"
+    "back_in_stock",
+    "newsletter",
+    "price_alert"
   ],
   "automated_decision_making": false,
   "statements": {

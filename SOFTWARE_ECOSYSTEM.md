@@ -173,7 +173,7 @@ These standards are referenced here, not duplicated per project; each project se
 
 **TDDDG §25 — consent not required.** Every item this shop stores on a device is either strictly necessary for the service the visitor asked for (the session and CSRF cookies) or a setting the visitor chose themselves (language, a menu cache, a reload guard). No analytics, advertising or tracking of any kind ships, and no third-party script runs on the shop's pages: a customer who pays by PayPal is sent to PayPal's own site by a redirect after pressing the order button, and comes back to the shop to finish. There is therefore nothing to obtain consent for, and a banner would ask a question with no answer. Like the DPIA determination below, this is recorded rather than assumed, and the storefront build *checks* part of it: the build fails if a known tracker name, a URL to an undeclared third-party host (none is declared) or a marker of PayPal's browser SDK appears in the shipped `.js`/`.vue` source. Those checks read source text, not runtime behaviour — they skip `index.html` (#83) — so they make the determination harder to break unnoticed, not impossible. Revisit it the moment any of those checks has to be relaxed.
 
-**Art. 32 — technical and organisational measures.** Encryption in transit (TLS via Cloudflare full-strict, HSTS with preload). Session and CSRF cookies are `Secure`, `SameSite=Lax`, session cookies `HttpOnly` with a one-hour lifetime. Exactly one privileged account exists, and every internal surface is VPN-only; the anonymous HTTP surface is pinned by a contract test, so a new public endpoint cannot appear unnoticed. Login is rate-limited and lockout keys on the username rather than the IP. Backups are encrypted and restore-tested. Personal data is declared per model and swept on a nightly schedule; an undeclared model fails the build.
+**Art. 32 — technical and organisational measures.** Encryption in transit (TLS via Cloudflare full-strict, HSTS with preload). Session and CSRF cookies are `Secure`, `SameSite=Lax`, session cookies `HttpOnly`, ending 1 to 2 hours after the last activity (15 to 30 days with "stay signed in"). Exactly one privileged account exists, and every internal surface is VPN-only; the anonymous HTTP surface is pinned by a contract test, so a new public endpoint cannot appear unnoticed. Login is rate-limited and lockout keys on the username rather than the IP. Backups are encrypted and restore-tested. Personal data is declared per model and swept on a nightly schedule; an undeclared model fails the build.
 
 **Art. 35 — data protection impact assessment: not required.** The shop sells collectibles to consumers. It runs no profiling or automated decision-making, holds no special-category or criminal-offence data, does not monitor a publicly accessible area, and processes a small volume for a single small merchant — so none of the Art. 35(3) triggers or the German supervisory authorities' mandatory-DPIA list apply. This determination is recorded rather than assumed. Reporting on identified customers for ordinary business administration is permitted and does not disturb it; introducing profiling, scoring or behavioural targeting does, and requires the determination to be re-run — and confirmed by counsel, not by this document.
 
@@ -302,14 +302,15 @@ All app APIs are served by the single `web` container (`web:8000`, Docker DNS) a
 | Interface | Location | Auth | Notes | Errors |
 | --- | --- | --- | --- | --- |
 | Session/CSRF bootstrap | `GET/POST /api/session/` | None | Sets CSRF + session for browser clients. | 403 (CSRF) |
-| Products | `GET/POST /api/products/`, `GET /api/products/facets/`, `GET/PUT/DELETE /api/products/{id}/` | Read: none; Write: session | Paginated list + `category__name` filter; faceted filters. | 400, 401/403, 404 |
-| Categories | `GET /api/categories/`, `GET /api/categories/nav/` | None | Flat list (filter by `parent`/`slug`/`name`/`is_active`) + nested nav tree. | 404 |
+| Products | `GET /api/products/`, `GET /api/products/facets/`, `GET /api/products/{id}/` | None | Paginated list + `category__name` filter; faceted filters; one product with up to four articles that belong with it (`related`). | 400, 404 |
+| Search engines | `GET /sitemap.xml` (outside `/api/`) | None | Home, catalogue, categories and every sellable article. The edge also inserts each product page's head tags, made by the platform. | 429 |
+| Categories | `GET /api/categories/`, `GET /api/categories/nav/` | None | Paged list, 1000 to a page (filter by `parent`/`slug`/`name`/`is_active`) + nested nav tree. Products and facets take `category_scope=<slugs>`: each category with everything below it. | 404 |
 | Cart | `GET/POST /api/cart/`, `POST /api/cart/add/`, `POST /api/cart/remove/`, `POST /api/cart/update/` | Session + CSRF | Cart with items + server-derived totals. | 400, 401/403 |
 | Checkout | `GET /api/checkout/initiate/` | Session | Address defaults + cart state. | 401/403, 5xx |
 | Shipping | `GET /api/shipping/countries/`, `GET /api/shipping/methods/?country=` | None | The countries the checkout offers, each with its delivery time as working days longer than within Germany; the methods and prices for one country. Advisory: checkout re-prices every order. | 429 |
 | Orders | `POST /api/orders/place/` (manual/bank transfer), `GET/POST /api/orders/`, `GET /api/orders/{id}/` | Session (+ CSRF on place) | Order list/detail/placement. `POST /api/orders/create/` is **disabled (HTTP 410)**. | 400, 401/403, 410 |
 | Accounts | `POST /api/login/`, `/api/logout/`, `/api/register/`, `/api/register-after-order/`, `/api/profile/delete/`, `/api/password-reset/`, `/api/password-reset/confirm/`, `/api/confirm-email/` | Session + CSRF | Credentials/profile actions; a new account signs in only after confirming its address with the mailed link and its password; reset and confirmation links use `FRONTEND_BASE_URL`. | 400, 401, 403 |
-| Profile | `GET/PATCH /api/profile/`, `GET /api/profile/wishlist/`, `GET /api/profile/orders/` | Session | Profile, addresses, wishlist, order history. | 401/403 |
+| Profile | `GET/PATCH /api/profile/`, `GET /api/profile/wishlist/` (with `ids/`, `POST add/`, `POST remove/`, `POST mails/` for the mail when an article is back; at most 100 articles), `GET /api/profile/orders/`; `POST /api/wishlist-mails/unsubscribe/{token}/` (no session: the link in that mail) | Session (+ CSRF on POST) | Profile, addresses, wishlist, order history. | 401/403, 409 `wishlist_full` |
 | PayPal | `POST /api/paypal/create-order/`, `POST /api/paypal/capture-order/`, `POST /api/paypal/webhook/`; `GET /api/paypal/client-id/` (no consumer since the storefront dropped PayPal's SDK) | Session+CSRF (create/capture); signature-verified (webhook) | Server-authoritative amounts; create-order takes the checkout form and answers PayPal's approval URL; capture accepts only a PayPal order this session created and re-verifies against a fresh quote; webhook is the idempotent backstop. | 400, 402, 502 |
 
 > **Removed 2026-07-10 — the mobile stock API (`/api/inventory/…`).** It was the platform's second external surface, reached through the hardened `im-api.pjscollectables.com/<PREFIX>/…` gateway with DRF token auth, and it served [IMApp](#imapp-context) alone. Both went when owned storage moved to third-party storage: the ten routes, the `im-api` vhost, the `IM_*` secrets and `rest_framework.authtoken` are all gone. **The `inventory` module now has no HTTP surface** — cross-app callers use `inventory.services` in-process. Do not re-add one for a 3PL integration without an owner decision.
@@ -475,11 +476,12 @@ One gitignored root `.env` (template `.env.example`). Datastore/Grafana credenti
 | `GRAFANA_USER` / `GRAFANA_PASSWORD` | string | — | **yes** (required) |
 | `PAYPAL_ENV` | enum | `sandbox` (`live` in prod) | no |
 | `PAYPAL_CURRENCY` | string | `EUR` | no |
-| `PAYPAL_CLIENT_ID` / `PAYPAL_SECRET` / `PAYPAL_WEBHOOK_ID` | string | — (sandbox falls back to test creds) | **yes** (live) |
-| `FRONTEND_BASE_URL` | url | — (password-reset links) | no |
+| `PAYPAL_CLIENT_ID` / `PAYPAL_SECRET` / `PAYPAL_WEBHOOK_ID` | string | — (the sandbox ones live in the dev compose override, D-241) | **yes** (live) |
+| `FRONTEND_BASE_URL` | url | — (the shop's public address: links in mails, canonical and sitemap addresses) | no |
 | `ORDER_IMPORT_EMAIL` | email | — (supplier reorder CSV recipient) | no |
 | `SUPPORT_EMAIL` | email | — (contact-form recipient, `support@pjscollectables.com`) | no |
 | `LEXOFFICE_API_KEY` / `VATSENSE_API_KEY` | string | — (empty disables) | **yes** |
+| `VIES_REQUESTER_VAT_ID` | string | — (our own VAT id, sent with a VIES check for its proof number) | no |
 | `MAIL_USER` / `MAIL_PASSWORD` | string | — (empty → console email backend) | **yes** |
 | `DEFAULT_FROM_EMAIL` | email | `support@pjscollectables.com` | no |
 | `IMAP_HOST` / `IMAP_PORT` / `IMAP_USE_SSL` / `IMAP_MAILBOX` | string/int/bool | `imap.mailbox.org` / `993` / `True` / `INBOX` | no |
@@ -496,7 +498,7 @@ One gitignored root `.env` (template `.env.example`). Datastore/Grafana credenti
 
 ### Observability
 
-- **Logs.** All containers use the Docker `json-file` driver (10 MB × 3); Promtail tails them into Loki. nginx writes a JSON-ish access log including the Cloudflare `CF-IPCountry` country code (`$http_cf_ipcountry`) — no GeoIP module needed. `core/trace.py` propagates correlation IDs so a request can be followed across modules.
+- **Logs.** All containers use the Docker `json-file` driver (10 MB × 3); Promtail tails them into Loki. nginx writes an access log of the fields the privacy notice names (no country code, D-291). `core/trace.py` propagates correlation IDs so a request can be followed across modules.
 - **Metrics.** `GET /metrics` (django-prometheus) for the web process — this consolidates the per-service `/metrics` the former DBUpdater/InventoryManager/invoicing each exposed — and the Celery worker serves its own on `worker:9808` over `pjs-scrape`. cAdvisor adds per-container CPU/mem/net; nginx is scraped on `pjs-monitoring`. Prometheus scrapes every 60 s (cAdvisor 30 s); **Alertmanager** mails fired rules (the always-firing Watchdog rule exercises the pipeline).
 - **Health endpoints.** `/health/` (liveness), `/status/` (aggregated readiness across web/promtail/grafana/prometheus); per-service Compose healthchecks for the datastores and observability containers.
 - **Dashboards.** Grafana (VPN-only at `grafana.pjscollectables.com`) unifies Prometheus metrics + Loki logs for a whole-platform view.
@@ -549,14 +551,14 @@ PJsShopFront consumes the [pjscollectables-platform](#pjscollectables-platform-c
 | Interface (platform `shop`) | Location | Auth | Notes | Client-facing errors |
 | --- | --- | --- | --- | --- |
 | Session bootstrap | `GET/POST /api/session/` | None | `csrftoken`, `is_authenticated`; sets the HttpOnly `sessionid` cookie (not echoed in the body). | 403 (CSRF), 5xx |
-| Categories | `GET /api/categories/`, `/api/categories/nav/` | None | Filter by `parent`/`slug`/`name`/`is_active`; nav tree. | 404/5xx |
+| Categories | `GET /api/categories/`, `/api/categories/nav/` | None | Paged; filter by `parent`/`slug`/`name`/`is_active`; nav tree. | 404/5xx |
 | Products | `GET /api/products/`, `/api/products/facets/` | None | Pagination + `category__name` filter; facets. | 404/5xx |
 | Cart | `GET/POST /api/cart/`, `/api/cart/add/`, `/api/cart/remove/`, `/api/cart/update/` | Session + CSRF | Cart payload with items/totals. | 401/403, 5xx |
 | Checkout | `GET /api/checkout/initiate/` | Session | Address defaults + cart state. | 401/403, 5xx |
 | Shipping | `GET /api/shipping/countries/`, `GET /api/shipping/methods/?country=` | None | Served countries with their delivery add-on (Germany only if the call fails); methods and prices for the chosen country. | 5xx |
 | Orders | `POST /api/orders/place/` | Session + CSRF | Manual (bank-transfer) order placement. | 400, 401/403, 5xx |
 | Auth | `POST /api/login/`, `/api/register/`, `/api/logout/`, `/api/profile/delete/`, `/api/password-reset/` | Session + CSRF | Credentials / profile ops. | 400, 401/403 |
-| Profile | `GET/PATCH /api/profile/`, `/api/profile/wishlist/`, `/api/profile/orders/` | Session + CSRF | User details, addresses, wishlist, orders. | 401/403, 5xx |
+| Profile | `GET/PATCH /api/profile/`, `/api/profile/wishlist/` (`ids/`, `add/`, `remove/`, `mails/`), `/api/profile/orders/`; `/api/wishlist-mails/unsubscribe/{token}/` without a session | Session + CSRF | User details, addresses, wishlist, orders. | 401/403, 409, 5xx |
 | PayPal | `POST /api/paypal/create-order/`, `POST /api/paypal/capture-order/` | Session + CSRF; secrets server-side | create-order sends the checkout form and returns PayPal's approval URL, to which the browser is redirected; capture runs on the return from PayPal. | 400, 502/503 |
 
 Every error row above arrives in the same envelope, so the SPA parses errors in one place (`src/services/errors.js`, attached by the Axios interceptor as `error.normalized`) rather than reading a different field per endpoint.
@@ -569,13 +571,13 @@ Every error row above arrives in the same envelope, so the SPA parses errors in 
 `src/services/api.js` defines a shared Axios client with `withCredentials: true` and base `VITE_API_BASE_URL || '/api/'`, initialises the session via `/api/session/`, stores the CSRF/session identifiers, and injects `X-CSRFToken` on POST/PUT/PATCH/DELETE — the single integration point for authenticated browser flows.
 
 ### Catalog browsing
-`fetchCategoryAndSubcategories`, `fetchProductsByCategoryNames`, `fetchUpcoming` orchestrate category/product queries (pagination, hierarchical categories), backing the catalog and upcoming-product views. An owner design decision governs the category dropdown's layout, recorded at the component that implements it in the PJsShopFront repo.
+`fetchCategories`, `fetchProductsInScope` and `fetchProductFacets` ask for the category tree, one page of articles (a category with everything below it) and the filter values, for the catalog and the home page. The product page gets its row "Mehr aus …" from the platform, in the product's own answer (`related`). An owner design decision governs the category dropdown's layout, recorded at the component that implements it in the PJsShopFront repo.
 
 ### Cart and checkout flows
 Global cart state in `src/services/globals.js` (reactive Vue state) with `fetchCartDetails`/`addToCart`/`removeFromCart`; checkout via `fetchCheckoutInitiate`/order placement — the platform remains the source of truth for totals.
 
 ### Account, profile & PayPal
-`loginUser`/`registerUser`/`logoutUser`/`deleteUser`/`fetchProfile`/`updateProfile` (`useProfile` wraps the profile API into a reactive object); PayPal integration posts the checkout form to create-order, redirects to PayPal's approval page and, on the return, calls the backend capture endpoint — no PayPal script loads in the storefront, and all secrets stay server-side.
+`loginUser`/`registerUser`/`logoutUser`/`deleteUser`/`fetchProfile`/`updateProfile`; PayPal integration posts the checkout form to create-order, redirects to PayPal's approval page and, on the return, calls the backend capture endpoint — no PayPal script loads in the storefront, and all secrets stay server-side.
 
 ## Operations & Lifecycle
 
