@@ -9,13 +9,12 @@
   "data_by_basis": [
     {
       "categories": [
-        "account",
-        "behaviour",
-        "contact"
+        "behaviour"
       ],
       "basis": "consent",
       "retention": {
-        "kind": "account_lifetime"
+        "kind": "account_lifetime",
+        "years": 10
       }
     },
     {
@@ -32,20 +31,11 @@
     },
     {
       "categories": [
-        "technical"
-      ],
-      "basis": "contract",
-      "retention": {
-        "kind": "days",
-        "days": 1
-      }
-    },
-    {
-      "categories": [
         "address",
         "behaviour",
         "contact",
-        "identity"
+        "identity",
+        "technical"
       ],
       "basis": "contract",
       "retention": {
@@ -113,7 +103,8 @@
       ],
       "basis": "contract",
       "retention": {
-        "kind": "account_lifetime"
+        "kind": "account_lifetime",
+        "years": 10
       }
     },
     {
