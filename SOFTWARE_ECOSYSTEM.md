@@ -382,11 +382,13 @@ inventory enriches items from the catalogue via `catalog.services` (in-process; 
 
 ### inbox (former MailBot)
 
-The **mail-ingress** app — MailBot's relay, reincarnated in-process. A scheduled poll (every 2 h; `manage.py poll_inbox`, run by the `cron`/supercronic container; also `inbox.tasks.poll_inbox_task` for ad-hoc async triggering) looks at the senders of the unread mail in the mailbox.org mailbox over IMAP (`inbox.services.client`), fetches only the mail an active `SenderRule` names (all other mail stays unread and is not stored), deduplicates and records it, then routes it:
+The **mail-ingress** app — MailBot's relay, reincarnated in-process. A scheduled poll (every 2 h; `manage.py poll_inbox`, run by the `cron`/supercronic container; also `inbox.tasks.poll_inbox_task` for ad-hoc async triggering) looks at the senders of the unread mail in one folder of the mailbox.org mailbox over IMAP (`inbox.services.client`), fetches only the mail an active `SenderRule` names (all other mail stays unread and is not stored), deduplicates and records it, then routes it:
 
 - **`IngestedMessage`** — one row per fetched email; its unique `message_id` is the **idempotency key** (a re-polled email is never processed twice) and the row is the durable audit trail (`status`, `matched_handler`, `result`/`error`).
 - **`SenderRule`** — admin-editable "filter by sender": the first active rule (lowest `priority`) whose pattern matches the From address selects a registered **handler**. Operators add/disable senders without code changes.
 - **Handlers** — functions registered via `inbox.services.register_handler`. The built-in **`order_ingest`** parses a wholesaler order-confirmation email (BeautifulSoup over the line-item table, EN/DE column synonyms, order-number extraction) into `{order_number, items[]}` and forwards it **in-process** to `inventory.services.receive_order` — replacing MailBot's HTTP POST to InventoryManager. If the email carries no order number, a stable synthetic one is derived from the `message_id` so re-ingest stays idempotent. An order is booked whole or not at all: a mail that is cut off or has an unreadable line ends as `failed`, with the reason.
+
+**The mail folder.** The poll opens only the folder in `IMAP_MAILBOX`, `Blackfire`, and never the inbox. A filter rule in the mailbox.org webmail (Settings › Mail › Rules: sender contains `noreply@blackfire.eu` → file into `Blackfire`) puts the order confirmations there; `info@blackfire.eu` (advertising, deadline reminders) stays out of it. If the folder is missing or renamed, the run fails with its name and `CronJobStale` mails the owner; without an active `SenderRule` the mailbox is not opened, so a missing folder shows only once a rule exists. If the *filter* is missing, the mail stays in the inbox unread, is not booked, and nothing raises an alarm: move it into `Blackfire` unread and the next run books it. The Sent folder is a separate setting (`IMAP_SENT_MAILBOX`, read by `sweep_support_replies`).
 
 inbox **owns** the ingest dedup/audit state and the sender-routing rules; it is a producer with **no inbound API**. Its search leaves out contact-form mail (recognised by the `CONTACT_THREAD_PREFIX` in its Message-ID and in replies' In-Reply-To/References), which stays unread for the owner. Data flows from the inbox **into** inventory. **Parser note:** `order_ingest`'s extraction is built to the documented MailBot payload shape and must be calibrated against a real wholesaler sample (synonym lists + order-number patterns); unit tests pin the contract with a synthetic fixture.
 
@@ -485,7 +487,7 @@ One gitignored root `.env` (template `.env.example`). Datastore/Grafana credenti
 | `VIES_REQUESTER_VAT_ID` | string | — (our own VAT id, sent with a VIES check for its proof number) | no |
 | `MAIL_USER` / `MAIL_PASSWORD` | string | — (empty → console email backend) | **yes** |
 | `DEFAULT_FROM_EMAIL` | email | `support@pjscollectables.com` | no |
-| `IMAP_HOST` / `IMAP_PORT` / `IMAP_USE_SSL` / `IMAP_MAILBOX` | string/int/bool | `imap.mailbox.org` / `993` / `True` / `INBOX` | no |
+| `IMAP_HOST` / `IMAP_PORT` / `IMAP_USE_SSL` / `IMAP_MAILBOX` | string/int/bool | `imap.mailbox.org` / `993` / `True` / `Blackfire` | no |
 | `IMAP_USER` / `IMAP_PASSWORD` | string | default to `MAIL_USER`/`MAIL_PASSWORD` | **yes** |
 | `IS_FINAL` / `IS_NEW_TAX` / `IS_CREATING` | bool | invoicing job toggles (shop invoices and proformas ignore `IS_FINAL`: they are final exactly while the shop door is open) | no |
 | `R2_BUCKET` / `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` / `R2_ENDPOINT_URL` | string | — (all four set → R2; else local FS) | **yes** |
