@@ -228,6 +228,7 @@
     {
       "categories": [
         "account",
+        "order",
         "technical"
       ],
       "basis": "legitimate_interest",
