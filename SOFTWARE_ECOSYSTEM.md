@@ -166,6 +166,7 @@ These standards are referenced here, not duplicated per project; each project se
 | DE | **§14 UStG** | issue and keep invoices | `invoicing`, lexoffice as the document store |
 | EU | **GPSR (EU) 2023/988** | manufacturer or EU responsible person identifiable | `catalog.Manufacturer` / `catalog.Importer`, published |
 | EU | **OSS VAT** | destination-country VAT, one return | `invoicing/services/vat.py` — the single VAT authority |
+| DE | **§22 (1) UStG** | invoices to private buyers in other EU countries kept ten years | they stay in Lexware; export all invoices before that account is ever closed |
 | EU | **UWG / GDPR Art. 6(1)(a)** | no marketing without prior opt-in | consent defaults are `False`, enforced by a contract test |
 | UK | **UK GDPR + DPA 2018, PECR** | equivalent duties post-Brexit | same mechanisms; no UK-specific gap identified |
 | UK | **£135 import VAT threshold** | VAT treatment differs above/below | open — issue #37 |
@@ -494,7 +495,8 @@ One gitignored root `.env` (template `.env.example`). Datastore/Grafana credenti
 | `R2_CUSTOM_DOMAIN` / `R2_REGION` | string | — / `auto` | no |
 | `CLOUDFLARE_DNS_API_TOKEN` / `LETSENCRYPT_EMAIL` | string | — (prod overlay, **required**) | **yes** |
 | `CERTBOT_DOMAIN` / `CERTBOT_STAGING` | string/bool | `pjscollectables.com` / `0` | no |
-| `IMAGE_TAG` / `GUNICORN_WORKERS` | string/int | `latest` / `3` | no |
+| `IMAGE_TAG` / `GUNICORN_WORKERS` | string/int | `latest` / `3` (the deploy sets 4) | no |
+| `CAPTURE_THROTTLE_RATE` / `PAYMENT_PLACES` | string/int | `60/hour` / half of the web processes; how many payments may wait for PayPal at once | no |
 
 > [!WARNING]
 > Superusers are created manually, out of band (`docker compose exec web python manage.py createsuperuser`) — there is no deploy-time `DJANGO_SUPERUSER_*` bootstrap. Any secret that ever lived in the five former repos' git history must be rotated at the provider before go-live.
